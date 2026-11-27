@@ -1,11 +1,12 @@
 /*
  * File: src/App.tsx
  * Author: Nipuna Lakruwan
- * Date: 2026-11-27
- * Action: Added (new file; previously none)
- * Description: Root application component coordinating navigation between the interactive 3D
- *              Gallery View (Spiral & Orbit) and the Visual QR Studio editor, including loading
- *              gallery artworks directly into the studio for remixing.
+ * Date: 2026-11-27 (Modified: 2026-11-28)
+ * Action: Modified
+ * Previous: Initialized only into the Gallery view with the default Noir Silhouette starter artwork.
+ * Change (2026-11-28 by Nipuna Lakruwan): Added URL hash hydration (#preset=...) so shareable
+ *           GitHub Pages links open directly into Studio with the shared QR styling, payload,
+ *           and starter artwork preset already applied.
  */
 
 import React, { useState } from 'react';
@@ -18,6 +19,7 @@ import {
 } from './types/qr';
 import { getProceduralArtworkDataUrl } from './engine/proceduralArt';
 import { generateAnalyzedQR } from './engine/qrMatrix';
+import { decodeShareablePreset } from './engine/batchExport';
 import { GalleryView } from './components/GalleryView';
 import { StudioView } from './components/StudioView';
 
@@ -40,20 +42,33 @@ function createCircularSubjectMask(matrixSize: number, radiusFraction: number): 
 }
 
 export const App: React.FC = () => {
-  const [view, setView] = useState<'gallery' | 'studio'>('gallery');
+  const initialHashPreset = (() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#preset=')) return null;
+    return decodeShareablePreset(hash.slice('#preset='.length));
+  })();
+
+  const [view, setView] = useState<'gallery' | 'studio'>(initialHashPreset ? 'studio' : 'gallery');
   const [config, setConfig] = useState<StudioConfig>(() => {
-    // Seed initial studio state with the Noir Silhouette starter artwork so Studio looks great immediately
-    const starterUrl = getProceduralArtworkDataUrl('noir-silhouette', 720);
+    const presetId = initialHashPreset?.presetId || 'noir-silhouette';
+    const starterUrl = getProceduralArtworkDataUrl(presetId, 720);
     return {
       ...DEFAULT_STUDIO_CONFIG,
+      payloadMode: initialHashPreset?.payloadMode ?? DEFAULT_STUDIO_CONFIG.payloadMode,
+      urlText: initialHashPreset?.urlText ?? DEFAULT_STUDIO_CONFIG.urlText,
+      errorCorrection: initialHashPreset?.errorCorrection ?? DEFAULT_STUDIO_CONFIG.errorCorrection,
+      maskPattern: initialHashPreset?.maskPattern ?? DEFAULT_STUDIO_CONFIG.maskPattern,
+      exportScale: initialHashPreset?.exportScale ?? DEFAULT_STUDIO_CONFIG.exportScale,
       imageSrc: starterUrl,
       imageMeta: {
-        name: 'midnight-stage.png',
+        name: `${presetId}.png`,
         sizeBytes: Math.round((starterUrl.length * 3) / 4),
         width: 720,
         height: 720,
-        presetId: 'noir-silhouette',
+        presetId,
       },
+      image: { ...DEFAULT_IMAGE_SETTINGS, ...(initialHashPreset?.image ?? {}) },
+      style: { ...DEFAULT_STYLE_SETTINGS, ...(initialHashPreset?.style ?? {}) },
     };
   });
 

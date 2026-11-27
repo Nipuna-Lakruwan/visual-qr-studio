@@ -1,11 +1,12 @@
 /*
  * File: src/engine/engine.test.ts
  * Author: Nipuna Lakruwan
- * Date: 2026-11-27
- * Action: Added (new file; previously none)
- * Description: Vitest unit test suite covering payload encoders (URL, Wi-Fi, vCard, Email),
- *              QR structural role classification, Reed-Solomon Subject Mask budget tracking,
- *              and adaptive halftone luminance contrast mathematics.
+ * Date: 2026-11-27 (Modified: 2026-11-28)
+ * Action: Modified
+ * Previous: Covered payload encoders, QR structural role classification, Subject Mask ECC budget,
+ *           and adaptive halftone luminance contrast math.
+ * Change (2026-11-28 by Nipuna Lakruwan): Added unit tests for RFC-4180 CSV batch parsing,
+ *           filename slug sanitization, and shareable URL preset round-trip serialization.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -13,6 +14,12 @@ import { DEFAULT_STUDIO_CONFIG } from '../types/qr';
 import { buildQRPayload, formatByteSize } from './payloads';
 import { computeSubjectMaskStats, generateAnalyzedQR } from './qrMatrix';
 import { computeAdaptiveDotParams, computeLuminance } from './artworkRenderer';
+import {
+  decodeShareablePreset,
+  encodeShareablePreset,
+  parseBatchCsv,
+  sanitizeFileSlug,
+} from './batchExport';
 
 describe('Payload Encoders', () => {
   it('encodes URL payload and falls back safely when blank', () => {
@@ -114,5 +121,44 @@ describe('Adaptive Halftone Contrast Math', () => {
     const onBright = computeAdaptiveDotParams(false, 245, 0.36, 70);
     expect(onDark.opacity).toBeGreaterThan(onBright.opacity);
     expect(onDark.scale).toBeGreaterThan(onBright.scale);
+  });
+});
+
+describe('Batch CSV Parser & Shareable Presets', () => {
+  it('parses two-column CSV with headers and quoted commas accurately', () => {
+    const csv = `label,url\n"Stage A, Hall 1",https://example.com/a\nVIP Lounge,https://example.com/vip`;
+    const rows = parseBatchCsv(csv);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].label).toBe('Stage A, Hall 1');
+    expect(rows[0].payload).toBe('https://example.com/a');
+    expect(rows[1].label).toBe('VIP Lounge');
+  });
+
+  it('parses single-column URL lists with automatic labels', () => {
+    const rows = parseBatchCsv('https://one.dev\nhttps://two.dev');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].label).toBe('QR-01');
+    expect(rows[1].payload).toBe('https://two.dev');
+  });
+
+  it('sanitizes arbitrary labels into safe filename slugs', () => {
+    expect(sanitizeFileSlug('VIP Pass #1 (2026)!', 0)).toBe('vip-pass-1-2026');
+    expect(sanitizeFileSlug('   !!!   ', 3)).toBe('qr-04');
+  });
+
+  it('round-trips StudioConfig through shareable URL preset encoding', () => {
+    const custom = {
+      ...DEFAULT_STUDIO_CONFIG,
+      urlText: 'https://github.com/visual-qr',
+      style: { ...DEFAULT_STUDIO_CONFIG.style, frameStyle: 'stamp' as const, dotShape: 'circle' as const },
+      exportScale: 4 as const,
+    };
+    const token = encodeShareablePreset(custom);
+    const decoded = decodeShareablePreset(token);
+    expect(decoded).not.toBeNull();
+    expect(decoded?.urlText).toBe('https://github.com/visual-qr');
+    expect(decoded?.style?.frameStyle).toBe('stamp');
+    expect(decoded?.style?.dotShape).toBe('circle');
+    expect(decoded?.exportScale).toBe(4);
   });
 });

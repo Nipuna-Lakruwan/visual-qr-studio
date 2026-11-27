@@ -1,14 +1,14 @@
 /*
  * File: src/components/StudioView.tsx
  * Author: Nipuna Lakruwan
- * Date: 2026-11-27
- * Action: Added (new file; previously none)
- * Description: Full-featured Visual QR Studio workspace with Swiss editorial layout. Includes
- *              four collapsible inspector modules (01 Content, 02 Image, 03 Subject Brush Mask
- *              with live Reed-Solomon ECC budget, 04 Style & Modules), interactive brush canvas,
- *              Before/After comparison, animated Scan Reticle, real-time 3-tier jsQR verification
- *              with Auto-Optimize solver, local snapshot history, JSON preset import/export, and
- *              1x-8x PNG/SVG/WebP export bar.
+ * Date: 2026-11-27 (Modified: 2026-11-28)
+ * Action: Modified
+ * Previous: Included Preset JSON import/export and Snapshot History drawer without batch CSV,
+ *           live webcam/image scanner lab, or shareable URL preset links.
+ * Change (2026-11-28 by Nipuna Lakruwan): Added Batch CSV Generator modal, Live Webcam & Image
+ *           QR Scanner Lab modal, and Copy Shareable Preset Link (#preset=...) action in the
+ *           Studio header so users can generate bulk ZIP campaigns and verify printed/screen
+ *           codes directly in the browser.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -27,6 +27,8 @@ import {
   FileJson,
   Focus,
   ImagePlus,
+  Layers,
+  Link2,
   ScanLine,
   ShieldCheck,
   Sparkles,
@@ -61,8 +63,11 @@ import {
 } from '../engine/artworkRenderer';
 import { autoOptimizeScannability, verifyVisualQRCanvas } from '../engine/scanVerifier';
 import { GALLERY_ARTWORKS, getProceduralArtworkDataUrl } from '../engine/proceduralArt';
+import { encodeShareablePreset } from '../engine/batchExport';
 import { TactileSlider } from './TactileSlider';
 import { HistoryDrawer } from './HistoryDrawer';
+import { LiveScannerModal } from './LiveScannerModal';
+import { BatchGeneratorModal } from './BatchGeneratorModal';
 
 interface StudioViewProps {
   config: StudioConfig;
@@ -99,6 +104,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
   const [dragOver, setDragOver] = useState(false);
   const [hoverBrushPos, setHoverBrushPos] = useState<{ x: number; y: number } | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [batchOpen, setBatchOpen] = useState(false);
   const [snapshotToast, setSnapshotToast] = useState<string | null>(null);
   const [snapshots, setSnapshots] = useState<SavedSnapshot[]>(() => {
     try {
@@ -452,6 +459,23 @@ export const StudioView: React.FC<StudioViewProps> = ({
     reader.readAsText(file);
   };
 
+  /*
+   * Copies a shareable GitHub Pages URL containing the encoded Studio style/content preset.
+   * Author: Nipuna Lakruwan | Date: 2026-11-28
+   */
+  const handleCopyShareLink = async () => {
+    const token = encodeShareablePreset(config);
+    const shareUrl = `${window.location.origin}${window.location.pathname}#preset=${token}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      window.history.replaceState(null, '', `#preset=${token}`);
+      showToast('Shareable preset link copied');
+    } catch {
+      window.location.hash = `preset=${token}`;
+      showToast('URL hash updated with shareable preset');
+    }
+  };
+
   const exportPixels = BASE_EXPORT_PX * config.exportScale;
   const exportHeightPixels =
     config.style.frameStyle === 'polaroid' ? Math.round(exportPixels * 1.16) : exportPixels;
@@ -554,12 +578,37 @@ export const StudioView: React.FC<StudioViewProps> = ({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={handleExportPresetJson}
-            title="Export Preset JSON"
+            onClick={() => setBatchOpen(true)}
+            title="Batch CSV Generator"
             className="flex h-8 items-center gap-1.5 rounded-full bg-white/75 px-3 font-mono-tech text-[10px] font-medium uppercase tracking-wider text-[#3b3947] shadow-2xs ring-1 ring-black/6 transition-colors hover:bg-white"
           >
+            <Layers className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Batch CSV</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setScannerOpen(true)}
+            title="Live Webcam & Image QR Scanner"
+            className="flex h-8 items-center gap-1.5 rounded-full bg-white/75 px-3 font-mono-tech text-[10px] font-medium uppercase tracking-wider text-[#3b3947] shadow-2xs ring-1 ring-black/6 transition-colors hover:bg-white"
+          >
+            <ScanLine className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Live Scan</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            title="Copy Shareable Preset Link"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/75 text-[#3b3947] shadow-2xs ring-1 ring-black/6 transition-colors hover:bg-white"
+          >
+            <Link2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPresetJson}
+            title="Export Preset JSON"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/75 text-[#3b3947] shadow-2xs ring-1 ring-black/6 transition-colors hover:bg-white"
+          >
             <FileJson className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Preset</span>
           </button>
           <button
             type="button"
@@ -1894,6 +1943,21 @@ export const StudioView: React.FC<StudioViewProps> = ({
         onDelete={(id) => {
           persistSnapshots(snapshots.filter((s) => s.id !== id));
         }}
+      />
+
+      {/* Live Webcam & Image QR Scanner Lab Modal (Added 2026-11-28 by Nipuna Lakruwan) */}
+      <LiveScannerModal
+        open={scannerOpen}
+        expectedPayload={payloadText}
+        onClose={() => setScannerOpen(false)}
+      />
+
+      {/* Batch CSV Bulk Visual QR Generator Modal (Added 2026-11-28 by Nipuna Lakruwan) */}
+      <BatchGeneratorModal
+        open={batchOpen}
+        config={config}
+        imageElement={loadedImage}
+        onClose={() => setBatchOpen(false)}
       />
     </div>
   );
