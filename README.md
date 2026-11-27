@@ -3,25 +3,31 @@
   Author: Nipuna Lakruwan
   Date: 2026-11-27 (Modified: 2026-11-28)
   Action: Modified
-  Previous: Minimal text-only README without screenshots or documentation for Batch CSV,
-            Live Webcam Scanner, and Shareable Preset Links.
-  Change (2026-11-28 by Nipuna Lakruwan): Rebuilt README into a full GitHub showcase with
-            embedded desktop screenshots from docs/screenshots/, feature matrix, architecture
-            overview, CSV batch format guide, testing instructions, and GitHub Pages deploy steps.
+  Previous: Contained placeholder <your-username> GitHub URLs and no clickable Live Demo link.
+  Change (2026-11-28 by Nipuna Lakruwan): Added live GitHub Pages demo badge and direct link
+            (https://nipuna-lakruwan.github.io/visual-qr-studio/) at the top of the README,
+            and updated the deployment section to reference the live repository and clarify
+            fork/self-hosting instructions.
 -->
 
 <div align="center">
 
 # Visual QR Studio
 
-**Turn your QR code into scannable art. 100% client-side, built for static GitHub Pages hosting.**
+**Turn your QR code into scannable art. 100% client-side, hosted on GitHub Pages.**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Launch_Studio-10b981?style=for-the-badge&logo=githubpages&logoColor=white)](https://nipuna-lakruwan.github.io/visual-qr-studio/)
 
 [![React 18](https://img.shields.io/badge/React-18-141418?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-141418?style=flat-square&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-141418?style=flat-square&logo=vite&logoColor=646CFF)](https://vite.dev)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-141418?style=flat-square&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com)
-[![GitHub Pages Ready](https://img.shields.io/badge/Hosting-GitHub_Pages-10b981?style=flat-square&logo=github)](./.github/workflows/deploy.yml)
+[![GitHub Pages Ready](https://img.shields.io/badge/Hosting-GitHub_Pages-10b981?style=flat-square&logo=github)](https://nipuna-lakruwan.github.io/visual-qr-studio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6d28d9?style=flat-square)](./LICENSE)
+
+<br />
+
+**[Try Visual QR Studio Live -> https://nipuna-lakruwan.github.io/visual-qr-studio/](https://nipuna-lakruwan.github.io/visual-qr-studio/)**
 
 <br />
 
@@ -147,15 +153,17 @@ npm run build
 
 ## Deploying to GitHub Pages
 
-This repository is pre-configured with `base: './'` in `vite.config.ts` and a GitHub Actions workflow at [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml):
+The live version of this repository is deployed automatically at:
+**https://nipuna-lakruwan.github.io/visual-qr-studio/**
 
-1. Create a new GitHub repository and push this codebase to `main`:
+To self-host your own fork on GitHub Pages (pre-configured with `base: './'` in `vite.config.ts` and [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)):
+
+1. Fork or clone this repository:
    ```bash
-   git remote add origin https://github.com/<your-username>/visual-qr-studio.git
-   git push -u origin main
+   git clone https://github.com/Nipuna-Lakruwan/visual-qr-studio.git
    ```
 2. Open your repository on GitHub and go to **Settings > Pages > Build and deployment > Source**, then select **GitHub Actions**.
-3. Every push to `main` automatically runs `npm test`, builds `dist/`, and publishes your live studio to `https://<your-username>.github.io/visual-qr-studio/`.
+3. Every push to `main` automatically runs `npm test`, builds `dist/`, and publishes to GitHub Pages.
 
 ---
 
