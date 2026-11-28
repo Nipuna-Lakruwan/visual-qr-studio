@@ -1,172 +1,111 @@
 <!--
   File: README.md
   Author: Nipuna Lakruwan
-  Date: 2026-11-27 (Modified: 2026-11-28)
+  Date: 2026-11-27 (Modified: 2026-11-29)
   Action: Modified
-  Previous: Contained placeholder <your-username> GitHub URLs and no clickable Live Demo link.
-  Change (2026-11-28 by Nipuna Lakruwan): Added live GitHub Pages demo badge and direct link
-            (https://nipuna-lakruwan.github.io/visual-qr-studio/) at the top of the README,
-            and updated the deployment section to reference the live repository and clarify
-            fork/self-hosting instructions.
+  Previous: Feature-list README with marketing wording ("100% client-side", "genuinely scannable"),
+            six screenshots, and the live demo link both inside this comment and in the body.
+  Change (2026-11-29 by Nipuna Lakruwan): Rewrote the README in the same style as my other
+            portfolio projects: what it does, how it works with links to the code, what the tests
+            and CI cover, and an honest limits section. Added a preview of the promo reel
+            (docs/promo-preview.gif, linking to docs/promo-reel.mp4). Kept all screenshots.
 -->
-
-<div align="center">
 
 # Visual QR Studio
 
-**Turn your QR code into scannable art. 100% client-side, hosted on GitHub Pages.**
+**Put a picture inside a QR code and still have it scan.**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Launch_Studio-10b981?style=for-the-badge&logo=githubpages&logoColor=white)](https://nipuna-lakruwan.github.io/visual-qr-studio/)
+Live: **https://nipuna-lakruwan.github.io/visual-qr-studio/**
 
-[![React 18](https://img.shields.io/badge/React-18-141418?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-141418?style=flat-square&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-6-141418?style=flat-square&logo=vite&logoColor=646CFF)](https://vite.dev)
-[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-141418?style=flat-square&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com)
-[![GitHub Pages Ready](https://img.shields.io/badge/Hosting-GitHub_Pages-10b981?style=flat-square&logo=github)](https://nipuna-lakruwan.github.io/visual-qr-studio/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-6d28d9?style=flat-square)](./LICENSE)
+<p align="center">
+  <a href="docs/promo-reel.mp4"><img src="docs/promo-preview.gif" width="270" alt="Promo reel preview: a photo blended into a QR code, then verified as scannable"></a><br>
+  <sub>8-second preview. <a href="docs/promo-reel.mp4">Watch the full reel (MP4, 19 s)</a></sub>
+</p>
 
-<br />
+Most "artistic QR" tools paste a logo in the middle and hope error correction covers it. This app
+blends the whole image into the code at the module level, then decodes the result in the browser
+to check it still scans before you export it. Everything runs in the browser. Images are never
+uploaded.
 
-**[Try Visual QR Studio Live -> https://nipuna-lakruwan.github.io/visual-qr-studio/](https://nipuna-lakruwan.github.io/visual-qr-studio/)**
+![Studio with a stamp frame, subject mask and scan reticle](docs/screenshots/studio-stamp-subject.png)
 
-<br />
+## What it does
 
-![Visual QR Studio - Stamp Frame, Subject Mask, and Scan Reticle](./docs/screenshots/studio-stamp-subject.png)
+- **Blends artwork into the QR matrix.** Each module is split into a 3x3 grid. The centre cell
+  carries the black or white value the scanner needs. The outer cells show the artwork, with their
+  contrast pushed toward the module's value.
+- **Keeps the parts scanners rely on clean.** Finder, timing and alignment patterns are detected
+  and drawn plainly, with 5 corner styles.
+- **Protects faces or logos.** Paint a mask over part of the image. A meter shows how much of the
+  code's error-correction budget the mask uses, so you know when you are close to breaking it.
+- **Checks scannability before export.** The code is decoded with [jsQR](https://github.com/cozmo/jsQR)
+  at full size, downscaled (a phone further away) and blurred (soft focus). The result shows as
+  3/3, 2/3 and so on. An Auto-Fix button raises contrast until it passes.
+- **Tests with a real camera.** A scanner modal reads your webcam, or an image you drop or paste,
+  and tells you whether it matches the code in the studio.
+- **Makes codes in bulk.** Paste a CSV of `label,url` rows. Every row is rendered in the current
+  style, checked, and zipped with a `manifest.csv`.
+- **Payloads:** URL, Wi-Fi (WPA/WEP/open), vCard 3.0, email and plain text, with error-correction
+  levels L, M, Q and H, and manual mask patterns 0 to 7.
+- **Exports:** PNG or WebP up to 8x (6480 x 6480 px), SVG, copy to clipboard, saved snapshots and
+  shareable `#preset=` links.
 
-</div>
-
----
-
-## Overview
-
-**Visual QR Studio** embeds photography, illustrations, and generative art directly inside ISO/IEC 18004 QR codes using an **adaptive 3x3 sub-module halftone engine**. Because phone QR scanners sample the center third of each QR cell, your artwork shines through the surrounding two-thirds while keeping crisp camera lock and fast decode times.
-
-Everything runs **100% locally in the browser** with zero servers, zero tracking, and zero image uploads, making it effortless to host for free on **GitHub Pages**.
-
----
-
-## Application Screenshots
-
-### 1. Interactive 3D Gallery (`SPIRAL` & `ORBIT` Modes)
-
-Explore 14 procedurally synthesized, genuinely scannable Visual QR artworks floating in 3D space with mouse parallax, scroll/drag exploration, lightbox scan verification, and 1-click **Remix in Studio**.
-
-| Spiral Ribbon Layout | Orbital Constellation Layout |
+| 3D gallery (spiral) | 3D gallery (orbit) |
 | :---: | :---: |
-| ![3D Gallery Spiral Mode](./docs/screenshots/gallery-spiral.png) | ![3D Gallery Orbit Mode](./docs/screenshots/gallery-orbit.png) |
+| ![Gallery spiral](docs/screenshots/gallery-spiral.png) | ![Gallery orbit](docs/screenshots/gallery-orbit.png) |
 
-### 2. Visual QR Studio Workspace
+| Batch CSV to ZIP | Webcam scanner |
+| :---: | :---: |
+| ![Batch generator](docs/screenshots/batch-csv-generator.png) | ![Live scanner](docs/screenshots/live-scanner-modal.png) |
 
-Swiss editorial workspace with scrubbable tactile fill-bar sliders, multi-format payload encoders, live matrix density alerts, starter art presets, real-time `jsQR` multi-stress verification (`Verified Scannable (3/3)`), and high-resolution exports up to `6,480 x 6,480 PX`.
+## How it works
 
-![Visual QR Studio Workspace](./docs/screenshots/studio-workspace.png)
+| Step | Code |
+|---|---|
+| Encode the payload (URL, Wi-Fi, vCard, email, text) | [`payloads.ts`](src/engine/payloads.ts) |
+| Build the matrix with [`qrcode`](https://github.com/soldair/node-qrcode) and label each module as finder, separator, timing, alignment or data | [`qrMatrix.ts`](src/engine/qrMatrix.ts) |
+| Blend the artwork: BT.709 luminance per sub-cell, contrast scaled toward the module value, centre cell forced | [`artworkRenderer.ts`](src/engine/artworkRenderer.ts) |
+| Decode the render with jsQR at three stress levels, and the Auto-Fix search | [`scanVerifier.ts`](src/engine/scanVerifier.ts) |
+| CSV parsing and ZIP export with JSZip | [`batchExport.ts`](src/engine/batchExport.ts) |
+| Starter artworks drawn with Canvas 2D (no external images) | [`proceduralArt.ts`](src/engine/proceduralArt.ts) |
 
-### 3. Batch CSV Campaign Generator & ZIP Export
+Stack: React 18, TypeScript (strict), Vite 6, Tailwind CSS v4.
 
-Upload or paste a CSV (`label,url` or one link per line), apply your active Studio artwork, blending style, and frame (`Card`, `Stamp`, `Polaroid`, or `Raw`) to every row, preview individual `jsQR` scan scores, and download a client-side `.zip` bundle (PNG or Vector SVG + `manifest.csv`).
+## Tests and CI
 
-![Batch CSV Visual QR Generator](./docs/screenshots/batch-csv-generator.png)
-
-### 4. Live Webcam & Image QR Scanner Test
-
-Verify printed posters, screen displays, or exported PNG/SVG files directly inside the app using your live webcam feed (`getUserMedia`) or drag-and-drop / clipboard paste (`Ctrl+V` / `Cmd+V`), complete with real-time bounding-box polygon tracking and automatic Studio payload matching.
-
-![Live QR Scanner Test Modal](./docs/screenshots/live-scanner-modal.png)
-
----
-
-## Key Features
-
-| Category | Capabilities |
-| :--- | :--- |
-| **Halftone QR Engine** | 4 blending algorithms (`Adaptive`, `Halftone 3x3`, `Color Tinted`, `Dithered`), ITU-R BT.709 luminance contrast scaling, 4 dot shapes (`Square`, `Circle`, `Rounded`, `Diamond`), and 5 finder corner styles (`Classic`, `Rounded`, `Pill`, `Dot Matrix`, `Minimal`). |
-| **Subject Brush Masking (`03 SUBJECT`)** | Paint directly onto the preview canvas (Brush, Eraser, Auto-Center) to protect faces or logos in **Subtle Dots** or **Clear (ECC Safe)** mode, guarded by a live **Reed-Solomon ECC Safety Budget** meter. |
-| **Real-Time Stress Verifier** | Automatic 3-tier `jsQR` scan testing (Direct Close Scan, Mid-Distance Downscale, Soft Focus Blur) with diagnostic popover and 1-click **Auto-Fix** contrast optimizer. |
-| **Live Webcam & Image Scanner** | Test real-world scannability with live camera video decoding (rear/front camera toggle) or image drop/paste with green quadrilateral overlay and Studio match badge. |
-| **Batch CSV + ZIP Export** | Bulk-generate styled artistic QR campaigns from CSV files or pasted lists, verify every card automatically, and export all PNG/SVG files + `manifest.csv` in a single `.zip` archive via `JSZip`. |
-| **Multi-Format Payloads** | Supports **URL / Link** (with live matrix size & `shorten the link` warning), **Wi-Fi (WPA/WEP/Open)**, **vCard 3.0**, **Email (`mailto:`)**, and **Plain Text**, plus EC levels (`L`, `M`, `Q`, `H`) and manual QR Mask Pattern (`0-7`). |
-| **Editorial Frames & Print Export** | 4 frames (`Card`, perforated transparent `Stamp`, captioned `Polaroid`, `Raw`), **1x to 8x (`6,480 x 6,480 PX`)** PNG/WebP export, true **Vector SVG** export, Clipboard PNG copy, local **Snapshot History**, **Preset JSON**, and **Shareable `#preset=...` URLs**. |
-
----
-
-## Architecture
-
-```text
-visual-qr-studio/
-├── .github/workflows/deploy.yml   # Automated test + build + GitHub Pages deployment
-├── docs/screenshots/              # Application showcase screenshots for README
-├── src/
-│   ├── types/qr.ts                # Core StudioConfig, matrix, frame, and verifier types
-│   ├── engine/
-│   │   ├── payloads.ts            # URL, Wi-Fi, vCard 3.0, Email, and Text encoders
-│   │   ├── qrMatrix.ts            # ISO/IEC 18004 role classifier & Reed-Solomon ECC budget
-│   │   ├── artworkRenderer.ts     # High-res Canvas 2D halftone renderer & Vector SVG builder
-│   │   ├── scanVerifier.ts        # 3-tier jsQR stress verifier & Auto-Optimize solver
-│   │   ├── batchExport.ts         # RFC-4180 CSV parser, JSZip bundler, & URL preset codec
-│   │   ├── proceduralArt.ts       # 14 CORS-free procedural gallery artworks
-│   │   └── engine.test.ts         # 14 Vitest unit tests covering engine & CSV/preset codecs
-│   └── components/
-│       ├── GalleryView.tsx        # 3D Spiral & Orbit interactive gallery stage
-│       ├── StudioView.tsx         # Main Swiss editorial Studio editor & export bar
-│       ├── BatchGeneratorModal.tsx# Bulk CSV preview sheet & ZIP exporter
-│       ├── LiveScannerModal.tsx   # Webcam & image-drop live jsQR scanner lab
-│       ├── TactileSlider.tsx      # Scrubbable fill-bar studio slider with reset
-│       ├── ArtworkModal.tsx       # Gallery lightbox with reticle & Remix CTA
-│       └── HistoryDrawer.tsx      # LocalStorage snapshot history tray
-└── vite.config.ts                 # Configured with base: './' for GitHub Pages
-```
-
----
-
-## Batch CSV Format
-
-Both 2-column (`label,url`) and 1-column lists are supported (headers are automatically detected and skipped, and quoted fields with commas follow RFC-4180):
-
-```csv
-label,url
-Landing Page,https://github.com
-"Stage A, Hall 1",https://example.com/stage-a
-Product Docs,https://vitejs.dev
-```
-
-When using the **Polaroid** frame, each row's `label` is automatically printed as the Polaroid caption.
-
----
-
-## Local Development & Testing
+14 Vitest tests in [`engine.test.ts`](src/engine/engine.test.ts) cover payload encoding, the
+module-role classifier, BT.709 luminance and CSV parsing (headers, quoted commas). The GitHub
+Actions workflow runs ESLint, the tests and the type-checked build on every push to `main`, then
+deploys to GitHub Pages.
 
 ```bash
-# Install dependencies
 npm install
-
-# Start local development server
-npm run dev
-
-# Run unit tests (14 Vitest specs)
-npm test
-
-# Type-check and create production build in dist/
-npm run build
+npm run dev     # local dev server
+npm run lint    # ESLint
+npm test        # Vitest
+npm run build   # type-check and build to dist/
 ```
 
----
+## Limits and known issues
 
-## Deploying to GitHub Pages
+- **"Verified" means jsQR decoded it.** The three checks simulate distance and blur in the
+  browser. Phone camera apps use other decoders and real lighting, so test a printed code with the
+  webcam scanner or a phone before you print a run.
+- **Long payloads leave less room for the picture.** A longer URL means more, smaller modules. The
+  studio warns when the matrix gets dense; a link shortener helps.
+- **Masks spend error correction.** A large clear mask can push the code past what error correction
+  can recover. The meter is an estimate, so the scan check is the real test.
+- **The gallery is heavy on small phones.** It animates 14 rendered codes in 3D.
 
-The live version of this repository is deployed automatically at:
-**https://nipuna-lakruwan.github.io/visual-qr-studio/**
+## Project layout
 
-To self-host your own fork on GitHub Pages (pre-configured with `base: './'` in `vite.config.ts` and [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)):
+```text
+src/engine/      payloads, QR matrix, renderer, scan verifier, batch export, starter art
+src/components/  studio, gallery, scanner and batch modals, history drawer, sliders
+src/types/qr.ts  config, matrix and verifier types
+docs/            screenshots, promo reel and preview
+```
 
-1. Fork or clone this repository:
-   ```bash
-   git clone https://github.com/Nipuna-Lakruwan/visual-qr-studio.git
-   ```
-2. Open your repository on GitHub and go to **Settings > Pages > Build and deployment > Source**, then select **GitHub Actions**.
-3. Every push to `main` automatically runs `npm test`, builds `dist/`, and publishes to GitHub Pages.
+## License
 
----
-
-## Author & License
-
-Created by **Nipuna Lakruwan** (2026-11-27 / updated 2026-11-28). Released under the [MIT License](./LICENSE).
+MIT. See [LICENSE](LICENSE).
